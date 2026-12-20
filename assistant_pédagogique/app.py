@@ -23,7 +23,7 @@ st.set_page_config(
     layout="wide"
 )
 
-st.title("Bangs AI")
+st.title("Bangs AI ✍🏿")
 st.caption("Basé sur le Knowledge Management")
 
 # ====================== SIDEBAR ======================
