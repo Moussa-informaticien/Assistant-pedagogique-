@@ -23,12 +23,12 @@ st.set_page_config(
     layout="wide"
 )
 
-st.title("Bangs AI ✍🏿")
+st.title("Bangs AI 👨🏻‍🎓")
 st.caption("Basé sur le Knowledge Management")
 
 # ====================== SIDEBAR ======================
 with st.sidebar:
-    st.header("📚 Gestion des connaissances")
+    st.header(" Gestion des connaissances")
     
     uploaded_files = st.file_uploader(
         "Upload tes documents de cours (PDF)",
