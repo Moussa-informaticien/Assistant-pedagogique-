@@ -18,8 +18,8 @@ load_dotenv()
 
 # ====================== CONFIGURATION DE LA PAGE ======================
 st.set_page_config(
-    page_title="Assistant Pédagogique Intelligent",
-    page_icon="🎓",
+    page_title="Bangs AI ",
+    page_icon=" ",
     layout="wide"
 )
 
@@ -193,4 +193,4 @@ with tab3:
 
 # ====================== FOOTER ======================
 st.divider()
-st.caption("Projet réalisé avec Streamlit + LangChain + Groq + RAG • Knowledge Management pour l'éducation")
+st.caption("Projet réalisé par Moussa bangoura KM-ENS")
