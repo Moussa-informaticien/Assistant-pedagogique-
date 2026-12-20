@@ -23,8 +23,8 @@ st.set_page_config(
     layout="wide"
 )
 
-st.title("🎓 Assistant Pédagogique Intelligent")
-st.caption("Basé sur le Knowledge Management • Projet de démonstration")
+st.title("Bangs AI")
+st.caption("Basé sur le Knowledge Management")
 
 # ====================== SIDEBAR ======================
 with st.sidebar:
