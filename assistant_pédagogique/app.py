@@ -61,17 +61,7 @@ with st.sidebar:
                     model_name="sentence-transformers/all-MiniLM-L6-v2"
                 )
 
-                # rajout for me
-                if "vectorstore" in st.session_state and st.session_state.vectorstore is not None:
-                    st.session_state.vectorstore.delete_collection()
-                    st.session_state.vectorstore = None
-    vectorstore = Chroma.from_documents(
-      documents=splits,
-      embedding=embeddings,
-      persist_directory="./chroma_db"
-)
-st.session_state.vectorstore = vectorstore
-st.session_state.messages = []
+                
                 # Création de la base vectorielle
                 vectorstore = Chroma.from_documents(
                     documents=splits,
