@@ -2,6 +2,7 @@ import streamlit as st
 import os
 # ← Ajoute cette ligne
 import shutil
+import time
 from dotenv import load_dotenv
 
 from langchain_community.document_loaders import PyPDFLoader
