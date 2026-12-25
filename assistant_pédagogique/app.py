@@ -1,7 +1,6 @@
 import streamlit as st
 import os
-import shutil
-import time
+import shutil   # ← Ajoute cette ligne
 from dotenv import load_dotenv
 
 from langchain_community.document_loaders import PyPDFLoader
@@ -13,10 +12,16 @@ from langchain_classic.chains import create_retrieval_chain
 from langchain_classic.chains.combine_documents import create_stuff_documents_chain
 from langchain_core.prompts import ChatPromptTemplate
 
+# Chargement des variables d'environnement
 load_dotenv()
 
-# ====================== CONFIGURATION ======================
-st.set_page_config(page_title="Bangs AI", page_icon=" ", layout="wide")
+# ====================== CONFIGURATION DE LA PAGE ======================
+st.set_page_config(
+    page_title="Bangs AI ",
+    page_icon=" ",
+    layout="wide"
+)
+
 st.title("Bangs AI 👨🏻‍🎓")
 st.caption("Basé sur le Knowledge Management")
 
@@ -31,26 +36,15 @@ with st.sidebar:
     )
     
     if st.button("🔄 Construire / Mettre à jour la base de connaissances", type="primary"):
-        if not uploaded_files:
-            st.warning("⚠️ Upload au moins un PDF d'abord.")
-        else:
-            with st.spinner("Nettoyage de l'ancienne base + traitement des documents..."):
+        if uploaded_files:
+            with st.spinner("Traitement des documents en cours..."):
                 
-                # 1. On libère proprement la référence en mémoire
-                if "vectorstore" in st.session_state:
-                    st.session_state.vectorstore = None
-                
-                # 2. On supprime le dossier (avec gestion d'erreur)
+                # ========== CORRECTION ICI ==========
+                # On supprime complètement l'ancienne base
                 if os.path.exists("./chroma_db"):
-                    try:
-                        shutil.rmtree("./chroma_db")
-                        time.sleep(0.8)          # laisse le temps au système de libérer les fichiers
-                    except Exception as e:
-                        st.error(f"Impossible de supprimer l'ancienne base : {e}")
-                        st.info("Ferme complètement l'application (Ctrl+C) puis relance-la.")
-                        st.stop()
+                    shutil.rmtree("./chroma_db")
+                # ====================================
                 
-                # 3. Chargement des nouveaux documents
                 docs = []
                 for file in uploaded_files:
                     temp_path = f"temp_{file.name}"
@@ -61,19 +55,19 @@ with st.sidebar:
                     docs.extend(loader.load())
                     os.remove(temp_path)
                 
-                # 4. Découpage
+                # Découpage intelligent
                 text_splitter = RecursiveCharacterTextSplitter(
                     chunk_size=1000,
                     chunk_overlap=200
                 )
                 splits = text_splitter.split_documents(docs)
                 
-                # 5. Embeddings
+                # Embeddings gratuits (HuggingFace)
                 embeddings = HuggingFaceEmbeddings(
                     model_name="sentence-transformers/all-MiniLM-L6-v2"
                 )
                 
-                # 6. Création d'une base complètement neuve
+                # Création d'une base vectorielle complètement neuve
                 vectorstore = Chroma.from_documents(
                     documents=splits,
                     embedding=embeddings,
@@ -82,9 +76,9 @@ with st.sidebar:
                 
                 st.session_state.vectorstore = vectorstore
                 st.session_state.docs_count = len(splits)
-                
                 st.success(f"✅ Base de connaissances créée avec succès ! ({len(splits)} chunks)")
-                st.rerun()   # important : force le rechargement propre de l'app
+        else:
+            st.warning("⚠️ Upload au moins un PDF d'abord.")
 
     st.divider()
     st.markdown("**Fonctionnalités :**")
@@ -130,6 +124,7 @@ Contexte :
         ("human", "{input}")
     ])
 
+    # Modèle Groq
     llm = ChatGroq(
         model="openai/gpt-oss-120b",
         temperature=0.3
@@ -144,9 +139,10 @@ Contexte :
     response = rag_chain.invoke({"input": question})
     return response["answer"]
 
-# ====================== INTERFACE ======================
+# ====================== INTERFACE PRINCIPALE ======================
 tab1, tab2, tab3 = st.tabs(["💬 Chat avec l'assistant", "📝 Résumé du cours", "🧠 Générer un Quiz"])
 
+# ----- TAB 1 : CHAT -----
 with tab1:
     for message in st.session_state.messages:
         with st.chat_message(message["role"]):
@@ -165,6 +161,7 @@ with tab1:
         
         st.session_state.messages.append({"role": "assistant", "content": response})
 
+# ----- TAB 2 : RÉSUMÉ -----
 with tab2:
     st.subheader("Générer un résumé structuré du cours")
     if st.button("📝 Générer le résumé", type="primary"):
@@ -176,6 +173,7 @@ with tab2:
         else:
             st.warning("Charge d'abord des documents dans la barre latérale.")
 
+# ----- TAB 3 : QUIZ -----
 with tab3:
     st.subheader("Générer un quiz de révision")
     nb_questions = st.slider("Nombre de questions", 3, 10, 5)
@@ -199,5 +197,6 @@ with tab3:
         else:
             st.warning("Charge d'abord des documents dans la barre latérale.")
 
+# ====================== FOOTER ======================
 st.divider()
 st.caption("Projet réalisé par Moussa bangoura KM-ENS")
