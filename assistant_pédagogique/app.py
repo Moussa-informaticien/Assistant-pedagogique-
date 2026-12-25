@@ -1,5 +1,7 @@
 import streamlit as st
 import os
+# ← Ajoute cette ligne
+import shutil
 from dotenv import load_dotenv
 
 from langchain_community.document_loaders import PyPDFLoader
@@ -39,6 +41,11 @@ with st.sidebar:
     if st.button("🔄 Construire / Mettre à jour la base de connaissances", type="primary"):
         if uploaded_files:
             with st.spinner("Traitement des documents en cours..."):
+                # ========== CORRECTION ICI ==========
+                # On supprime complètement l'ancienne base
+                if os.path.exists("./chroma_db"):
+                    shutil.rmtree("./chroma_db")
+                # ====================================
                 docs = []
                 for file in uploaded_files:
                     temp_path = f"temp_{file.name}"
