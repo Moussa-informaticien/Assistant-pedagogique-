@@ -71,7 +71,7 @@ with st.sidebar:
                 vectorstore = Chroma.from_documents(
                     documents=splits,
                     embedding=embeddings,
-                    persist_directory="./chroma_db"
+                   # persist_directory="./chroma_db"
                 )
                 
                 st.session_state.vectorstore = vectorstore
